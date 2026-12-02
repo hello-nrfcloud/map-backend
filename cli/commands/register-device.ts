@@ -2,8 +2,8 @@ import type { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import type { SSMClient } from '@aws-sdk/client-ssm'
 import { createCA } from '@hello.nrfcloud.com/certificate-helpers/ca'
 import { createDeviceCertificate } from '@hello.nrfcloud.com/certificate-helpers/device'
-import { devices as devicesApi } from '@hello.nrfcloud.com/nrfcloud-api-helpers/api'
-import { getAPISettings } from '@hello.nrfcloud.com/nrfcloud-api-helpers/settings'
+import { createDevices } from '@hello.nrfcloud.com/nrfcloud-api-helpers/api'
+import { getProjectAPISettings } from '@hello.nrfcloud.com/nrfcloud-api-helpers/settings'
 import { models } from '@hello.nrfcloud.com/proto-map/models'
 import type { Environment } from 'aws-cdk-lib'
 import chalk from 'chalk'
@@ -77,25 +77,23 @@ export const registerDeviceCommand = ({
 				? (await generateCert({ deviceId, env, email })).certificate
 				: await fs.readFile(maybeCertificate, 'utf-8')
 
-		const { apiKey, apiEndpoint } = await getAPISettings({
+		const {
+			apiEndpoint,
+			organizationAuthToken,
+			organizationSlug,
+			projectSlug,
+		} = await getProjectAPISettings({
 			ssm,
 			stackName,
 			account: NRF_CLOUD_ACCOUNT,
 		})()
 
-		const client = devicesApi({
+		const registration = await createDevices({
 			endpoint: apiEndpoint,
-			apiKey,
-		})
-
-		const registration = await client.register([
-			{
-				deviceId,
-				subType: 'map',
-				tags: ['map'],
-				certPem: certificate,
-			},
-		])
+			organizationAuthToken,
+			organizationSlug,
+			projectSlug,
+		})([{ deviceId, certificate }])
 
 		if ('error' in registration) {
 			console.error(registration.error)
@@ -103,7 +101,7 @@ export const registerDeviceCommand = ({
 		}
 		console.debug(
 			chalk.gray('BulkOps Request ID'),
-			chalk.gray(registration.bulkOpsRequestId),
+			chalk.gray(registration.result.bulkOpsRequestId),
 		)
 	},
 	help: 'Registers a device to be shown on the map',

@@ -11,10 +11,12 @@ import { steps as randomSteps } from '@hello.nrfcloud.com/bdd-markdown-steps/ran
 import { steps as RESTSteps } from '@hello.nrfcloud.com/bdd-markdown-steps/REST'
 import { steps as storageSteps } from '@hello.nrfcloud.com/bdd-markdown-steps/storage'
 import { slashless } from '@hello.nrfcloud.com/nrfcloud-api-helpers/api'
+import { getProjectAPISettings } from '@hello.nrfcloud.com/nrfcloud-api-helpers/settings'
 import chalk from 'chalk'
 import path from 'node:path'
 import type { StackOutputs as BackendStackOutputs } from '../cdk/BackendStack.ts'
 import { STACK_NAME } from '../cdk/stackConfig.ts'
+import { NRF_CLOUD_ACCOUNT } from '../settings/account.ts'
 import { getSettings } from '../settings/jwt.ts'
 import { steps as deviceSteps } from './steps/device.ts'
 import { steps as jwtSteps } from './steps/jwt.ts'
@@ -29,6 +31,12 @@ import { steps as jwtSteps } from './steps/jwt.ts'
 const iotData = new IoTDataPlaneClient({})
 const db = new DynamoDBClient({})
 const ssm = new SSMClient({})
+
+const { organizationSlug, projectSlug } = await getProjectAPISettings({
+	ssm,
+	stackName: STACK_NAME,
+	account: NRF_CLOUD_ACCOUNT,
+})()
 
 const { mockApiEndpoint, responsesTableName, requestsTableName } = fromEnv({
 	mockApiEndpoint: 'HTTP_API_MOCK_API_URL',
@@ -122,6 +130,8 @@ runner
 const res = await runner.run({
 	API: slashless(new URL(backendConfig.APIURL)),
 	helloAPI: new URL(`${mockApiEndpoint}${helloAPIBasePath}`),
+	// Path of the project-scoped nRF Cloud API, below `/v1/`
+	nRFCloudProject: `organizations/${organizationSlug}/projects/${projectSlug}`,
 })
 
 await Promise.all(cleaners.map(async (fn) => fn()))

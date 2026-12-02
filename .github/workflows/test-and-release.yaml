@@ -220,7 +220,9 @@ jobs:
       - name: Use HTTP API mock
         run: |
           ./cli.sh configure-nrfcloud-account apiEndpoint ${{ env.HTTP_API_MOCK_API_URL }}api.nrfcloud.com/
-          ./cli.sh configure-nrfcloud-account apiKey apiKey_Nordic
+          ./cli.sh configure-nrfcloud-account organizationAuthToken oat_nRFCloud
+          ./cli.sh configure-nrfcloud-account organizationSlug nordic-semiconductor-asa
+          ./cli.sh configure-nrfcloud-account projectSlug hello-nrfcloud-map
           ./cli.sh configure-hello apiEndpoint ${{ env.HTTP_API_MOCK_API_URL }}hello-api/
 
       - run: ./cli.sh generate-jwt-keypair

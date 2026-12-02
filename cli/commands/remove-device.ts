@@ -1,7 +1,7 @@
 import type { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import type { SSMClient } from '@aws-sdk/client-ssm'
-import { devices as devicesApi } from '@hello.nrfcloud.com/nrfcloud-api-helpers/api'
-import { getAPISettings } from '@hello.nrfcloud.com/nrfcloud-api-helpers/settings'
+import { deleteDevice } from '@hello.nrfcloud.com/nrfcloud-api-helpers/api'
+import { getProjectAPISettings } from '@hello.nrfcloud.com/nrfcloud-api-helpers/settings'
 import chalk from 'chalk'
 import { publicDevicesRepo } from '../../devices/publicDevicesRepo.ts'
 import { NRF_CLOUD_ACCOUNT } from '../../settings/account.ts'
@@ -34,20 +34,25 @@ export const removeDeviceCommand = ({
 			throw new Error(`Failed to remove device.`)
 		}
 
-		const { apiKey, apiEndpoint } = await getAPISettings({
+		const {
+			apiEndpoint,
+			organizationAuthToken,
+			organizationSlug,
+			projectSlug,
+		} = await getProjectAPISettings({
 			ssm,
 			stackName,
 			account: NRF_CLOUD_ACCOUNT,
 		})()
 
-		const client = devicesApi({
+		const res = await deleteDevice({
 			endpoint: apiEndpoint,
-			apiKey,
-		})
-
-		const registration = await client.remove(deviceId)
-		if ('error' in registration) {
-			console.error(registration.error)
+			organizationAuthToken,
+			organizationSlug,
+			projectSlug,
+		})(deviceId)
+		if ('error' in res) {
+			console.error(res.error)
 			throw new Error(`Failed to remove device from nRF Cloud.`)
 		}
 	},

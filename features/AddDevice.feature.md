@@ -77,10 +77,11 @@ payload
 
 Given I have a random UUIDv4 in `bulkOpsRequestId`
 
-And this nRF Cloud API request is queued for a `POST /v1/devices` request
+And this nRF Cloud API request is queued for a
+`POST /v1/${nRFCloudProject}/long-range/devices/bulk` request
 
 ```
-HTTP/1.1 200 OK
+HTTP/1.1 202 Accepted
 Content-Type: application/json
 
 {
