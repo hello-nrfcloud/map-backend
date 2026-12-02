@@ -1,6 +1,6 @@
+import type { BaseLayerVersion } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import { PackedLambdaFn } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import {
-	type aws_lambda as Lambda,
 	Duration,
 	aws_events_targets as EventTargets,
 	aws_events as Events,
@@ -20,7 +20,7 @@ export class Notifications extends Construct {
 			publicDevices,
 		}: {
 			domain: string
-			baseLayer: Lambda.ILayerVersion
+			baseLayer: BaseLayerVersion
 			lambdaSources: Pick<BackendLambdas, 'notifyAboutExpiringDevices'>
 			publicDevices: PublicDevices
 		},
@@ -33,7 +33,7 @@ export class Notifications extends Construct {
 			lambdaSources.notifyAboutExpiringDevices,
 			{
 				description: 'Notify users that their devices expire soon',
-				layers: [baseLayer],
+				layers: [baseLayer.layerVersion],
 				environment: {
 					FROM_EMAIL: `notification@${domain}`,
 					IS_TEST: this.node.getContext('isTest') === true ? '1' : '0',

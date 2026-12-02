@@ -1,3 +1,4 @@
+import type { BaseLayerVersion } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import {
 	LambdaLogGroup,
 	PackedLambdaFn,
@@ -20,7 +21,7 @@ export class CreateDeviceAPI extends Construct {
 			openSSLContainerImage,
 			publicDevices,
 		}: {
-			baseLayer: Lambda.ILayerVersion
+			baseLayer: BaseLayerVersion
 			lambdaSources: Pick<BackendLambdas, 'createDevice' | 'openSSL'>
 			openSSLContainerImage: {
 				repo: ECR.IRepository
@@ -55,7 +56,7 @@ export class CreateDeviceAPI extends Construct {
 			lambdaSources.createDevice,
 			{
 				description: 'Allows users to create credentials for devices',
-				layers: [baseLayer],
+				layers: [baseLayer.layerVersion],
 				environment: {
 					BACKEND_STACK_NAME: STACK_NAME,
 					OPENSSL_LAMBDA_FUNCTION_NAME: openSSLFn.functionName,

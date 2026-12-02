@@ -1,3 +1,4 @@
+import type { BaseLayerVersion } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import { PackedLambdaFn } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import { type aws_lambda as Lambda } from 'aws-cdk-lib'
 import { Construct } from 'constructs'
@@ -15,7 +16,7 @@ export class JWKS extends Construct {
 			jwtLayer,
 			lambdaSources,
 		}: {
-			baseLayer: Lambda.ILayerVersion
+			baseLayer: BaseLayerVersion
 			jwtLayer: Lambda.ILayerVersion
 			lambdaSources: Pick<BackendLambdas, 'jwks'>
 		},
@@ -24,7 +25,7 @@ export class JWKS extends Construct {
 
 		this.jwksFn = new PackedLambdaFn(this, 'jwksFn', lambdaSources.jwks, {
 			description: 'Serve the JWT public key',
-			layers: [baseLayer, jwtLayer],
+			layers: [baseLayer.layerVersion, jwtLayer],
 		}).fn
 	}
 }

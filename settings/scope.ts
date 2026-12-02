@@ -1,7 +1,8 @@
-export enum Scopes {
-	STACK = 'stack',
-	HELLO = 'hello',
-}
+export const Scopes = {
+	STACK: 'stack',
+	HELLO: 'hello',
+} as const
+export type Scopes = (typeof Scopes)[keyof typeof Scopes]
 
 export type ScopeContext = {
 	scope: string

@@ -1,3 +1,4 @@
+import type { BaseLayerVersion } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import { PackedLambdaFn } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import { type aws_lambda as Lambda } from 'aws-cdk-lib'
 import { Construct } from 'constructs'
@@ -21,7 +22,7 @@ export class ShareAPI extends Construct {
 			publicDevices,
 		}: {
 			publicDevices: PublicDevices
-			baseLayer: Lambda.ILayerVersion
+			baseLayer: BaseLayerVersion
 			jwtLayer: Lambda.ILayerVersion
 			lambdaSources: Pick<
 				BackendLambdas,
@@ -43,7 +44,7 @@ export class ShareAPI extends Construct {
 			lambdaSources.shareDevice,
 			{
 				description: 'Invoked by a user that wants to share a device',
-				layers: [baseLayer],
+				layers: [baseLayer.layerVersion],
 				environment: {
 					PUBLIC_DEVICES_TABLE_NAME: publicDevices.publicDevicesTable.tableName,
 					PUBLIC_DEVICES_ID_INDEX_NAME: publicDevices.publicDevicesTableIdIndex,
@@ -59,7 +60,7 @@ export class ShareAPI extends Construct {
 			lambdaSources.sharingStatus,
 			{
 				description: 'Returns the sharing status of a device.',
-				layers: [baseLayer],
+				layers: [baseLayer.layerVersion],
 				environment: {
 					PUBLIC_DEVICES_TABLE_NAME: publicDevices.publicDevicesTable.tableName,
 					PUBLIC_DEVICES_ID_INDEX_NAME: publicDevices.publicDevicesTableIdIndex,
@@ -75,7 +76,7 @@ export class ShareAPI extends Construct {
 			{
 				description:
 					'Returns the sharing status of a device using the fingerprint.',
-				layers: [baseLayer],
+				layers: [baseLayer.layerVersion],
 				environment: {
 					PUBLIC_DEVICES_TABLE_NAME: publicDevices.publicDevicesTable.tableName,
 					PUBLIC_DEVICES_ID_INDEX_NAME: publicDevices.publicDevicesTableIdIndex,
@@ -93,7 +94,7 @@ export class ShareAPI extends Construct {
 			{
 				description:
 					'Returns a JWT for the device, confirming that it is shared.',
-				layers: [baseLayer, jwtLayer],
+				layers: [baseLayer.layerVersion, jwtLayer],
 				environment: {
 					PUBLIC_DEVICES_TABLE_NAME: publicDevices.publicDevicesTable.tableName,
 					PUBLIC_DEVICES_ID_INDEX_NAME: publicDevices.publicDevicesTableIdIndex,
@@ -108,7 +109,7 @@ export class ShareAPI extends Construct {
 			lambdaSources.listUserDevices,
 			{
 				description: 'List user devices',
-				layers: [baseLayer, jwtLayer],
+				layers: [baseLayer.layerVersion, jwtLayer],
 				environment: {
 					PUBLIC_DEVICES_TABLE_NAME: publicDevices.publicDevicesTable.tableName,
 					PUBLIC_DEVICES_OWNER_EMAIL_INDEX_NAME:
@@ -124,7 +125,7 @@ export class ShareAPI extends Construct {
 			lambdaSources.extendDeviceSharing,
 			{
 				description: 'Extend the time a devices sharing expires by 30 days',
-				layers: [baseLayer],
+				layers: [baseLayer.layerVersion],
 				environment: {
 					PUBLIC_DEVICES_TABLE_NAME: publicDevices.publicDevicesTable.tableName,
 					PUBLIC_DEVICES_ID_INDEX_NAME: publicDevices.publicDevicesTableIdIndex,
@@ -141,7 +142,7 @@ export class ShareAPI extends Construct {
 			lambdaSources.stopDeviceSharing,
 			{
 				description: 'Stop sharing a device',
-				layers: [baseLayer],
+				layers: [baseLayer.layerVersion],
 				environment: {
 					PUBLIC_DEVICES_TABLE_NAME: publicDevices.publicDevicesTable.tableName,
 					PUBLIC_DEVICES_ID_INDEX_NAME: publicDevices.publicDevicesTableIdIndex,

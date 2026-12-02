@@ -1,3 +1,4 @@
+import type { BaseLayerVersion } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import { PackedLambdaFn } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import { type aws_lambda as Lambda } from 'aws-cdk-lib'
 import { Construct } from 'constructs'
@@ -20,7 +21,7 @@ export class UserAuthAPI extends Construct {
 		}: {
 			domain: string
 			emailConfirmationTokens: EmailConfirmationTokens
-			baseLayer: Lambda.ILayerVersion
+			baseLayer: BaseLayerVersion
 			jwtLayer: Lambda.ILayerVersion
 			lambdaSources: Pick<BackendLambdas, 'requestToken' | 'userJwt'>
 		},
@@ -33,7 +34,7 @@ export class UserAuthAPI extends Construct {
 			lambdaSources.requestToken,
 			{
 				description: 'Invoked by a user to confirm their email address',
-				layers: [baseLayer],
+				layers: [baseLayer.layerVersion],
 				environment: {
 					EMAIL_CONFIRMATION_TOKENS_TABLE_NAME:
 						emailConfirmationTokens.table.tableName,
@@ -51,7 +52,7 @@ export class UserAuthAPI extends Construct {
 			lambdaSources.userJwt,
 			{
 				description: 'Returns a JWT for the user.',
-				layers: [baseLayer, jwtLayer],
+				layers: [baseLayer.layerVersion, jwtLayer],
 				environment: {
 					EMAIL_CONFIRMATION_TOKENS_TABLE_NAME:
 						emailConfirmationTokens.table.tableName,

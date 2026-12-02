@@ -1,3 +1,4 @@
+import type { BaseLayerVersion } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import { PackedLambdaFn } from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import { aws_iam as IAM, type aws_lambda as Lambda } from 'aws-cdk-lib'
 import { Construct } from 'constructs'
@@ -15,7 +16,7 @@ export class DevicesAPI extends Construct {
 			publicDevices,
 		}: {
 			publicDevices: PublicDevices
-			baseLayer: Lambda.ILayerVersion
+			baseLayer: BaseLayerVersion
 			lambdaSources: Pick<BackendLambdas, 'devicesData'>
 		},
 	) {
@@ -28,7 +29,7 @@ export class DevicesAPI extends Construct {
 			{
 				description:
 					'Provides the data of the public devices to the map frontend',
-				layers: [baseLayer],
+				layers: [baseLayer.layerVersion],
 				environment: {
 					PUBLIC_DEVICES_TABLE_NAME: publicDevices.publicDevicesTable.tableName,
 					PUBLIC_DEVICES_ID_INDEX_NAME: publicDevices.publicDevicesTableIdIndex,

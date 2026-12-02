@@ -1,3 +1,5 @@
-export enum ContainerRepositoryId {
-	OpenSSLLambda = 'openssl-lambda',
-}
+export const ContainerRepositoryId = {
+	OpenSSLLambda: 'openssl-lambda',
+} as const
+export type ContainerRepositoryId =
+	(typeof ContainerRepositoryId)[keyof typeof ContainerRepositoryId]

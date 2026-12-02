@@ -1,5 +1,8 @@
 import { repositoryName } from '@bifravst/aws-cdk-ecr-helpers/repository'
-import { LambdaSource } from '@bifravst/aws-cdk-lambda-helpers/cdk'
+import {
+	BaseLayerVersion,
+	LambdaSource,
+} from '@bifravst/aws-cdk-lambda-helpers/cdk'
 import type { PackedLayer } from '@bifravst/aws-cdk-lambda-helpers/layer'
 import { ContinuousDeployment } from '@bifravst/ci'
 import type { App } from 'aws-cdk-lib'
@@ -62,16 +65,7 @@ export class BackendStack extends Stack {
 			description: 'Provides the hello.nrfcloud.com/map backend.',
 		})
 
-		const baseLayer = new Lambda.LayerVersion(this, 'baseLayer', {
-			layerVersionName: `${Stack.of(this).stackName}-baseLayer`,
-			code: new LambdaSource(this, {
-				id: 'baseLayer',
-				zipFilePath: layer.layerZipFilePath,
-				hash: layer.hash,
-			}).code,
-			compatibleArchitectures: [Lambda.Architecture.ARM_64],
-			compatibleRuntimes: [Lambda.Runtime.NODEJS_24_X],
-		})
+		const baseLayer = new BaseLayerVersion(this, layer)
 
 		const jwtLayerVersion = new Lambda.LayerVersion(this, 'jwtLayer', {
 			layerVersionName: `${Stack.of(this).stackName}-jwtLayer`,
@@ -81,7 +75,7 @@ export class BackendStack extends Stack {
 				hash: jwtLayer.hash,
 			}).code,
 			compatibleArchitectures: [Lambda.Architecture.ARM_64],
-			compatibleRuntimes: [Lambda.Runtime.NODEJS_24_X],
+			compatibleRuntimes: [Lambda.Runtime.NODEJS_26_X],
 		})
 
 		const publicDevices = new PublicDevices(this)
@@ -116,7 +110,7 @@ export class BackendStack extends Stack {
 					hash: cdkLayer.hash,
 				}).code,
 				compatibleArchitectures: [Lambda.Architecture.ARM_64],
-				compatibleRuntimes: [Lambda.Runtime.NODEJS_24_X],
+				compatibleRuntimes: [Lambda.Runtime.NODEJS_26_X],
 			})
 			const domain = new CustomDomain(this, {
 				api,
