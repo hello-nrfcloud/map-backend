@@ -112,7 +112,7 @@
     "@hello.nrfcloud.com/lambda-helpers": "5.0.56",
     "@hello.nrfcloud.com/nrfcloud-api-helpers": "7.0.3",
     "@hello.nrfcloud.com/proto": "16.0.4",
-    "@hello.nrfcloud.com/proto-map": "17.1.1",
+    "@hello.nrfcloud.com/proto-map": "18.1.2",
     "@middy/core": "7.9.2",
     "@middy/input-output-logger": "7.9.2",
     "@sinclair/typebox": "0.34.52",
