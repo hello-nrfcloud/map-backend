@@ -10,12 +10,12 @@ export type ScopeContext = {
 }
 
 export const ScopeContexts = {
-	STACK_JWT: <ScopeContext>{
+	STACK_JWT: {
 		scope: Scopes.STACK,
 		context: 'jwt',
-	},
-	HELLO_BACKEND: <ScopeContext>{
+	} as ScopeContext,
+	HELLO_BACKEND: {
 		scope: Scopes.HELLO,
 		context: 'backend',
-	},
+	} as ScopeContext,
 } as const
