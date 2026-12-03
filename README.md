@@ -24,17 +24,21 @@ Install the dependencies:
 npm ci
 ```
 
-#### nRF Cloud Location Services Service Key
+#### nRF Cloud project
 
-The single-cell geo-location features uses the nRF Cloud
-[Ground Fix API](https://api.nrfcloud.com/v1#tag/Ground-Fix) which requires the
-service to be enabled in the account's plan. Manage the account at
-<https://nrfcloud.com/#/manage-plan>.
-
-Provide your nRF Cloud API key:
+Devices are onboarded to nRF Cloud using the project-scoped API
+(`/v1/organizations/<organization>/projects/<project>/...`), which authenticates
+using an
+[Organization Auth Token](https://docs.memfault.com/docs/platform/organization-auth-tokens)
+(see the
+[transition guide](https://docs.memfault.com/docs/nrfcloud/transition-guide)).
+The token needs the permission to onboard and delete devices (`device:write`),
+limited to the project. The slugs are shown in _Project Settings > General_.
 
 ```bash
-./cli.sh configure-nrfcloud-account apiKey <API key>
+./cli.sh configure-account organizationAuthToken <Organization Auth Token> # e.g. oat_...
+./cli.sh configure-account organizationSlug <organization slug>
+./cli.sh configure-account projectSlug <project slug>
 ```
 
 #### Keypair for signing history request

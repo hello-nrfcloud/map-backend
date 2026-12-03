@@ -14,8 +14,8 @@ import {
 	validateInput,
 	type ValidInput,
 } from '@hello.nrfcloud.com/lambda-helpers/validateInput'
-import { devices as devicesApi } from '@hello.nrfcloud.com/nrfcloud-api-helpers/api'
-import { getAPISettings } from '@hello.nrfcloud.com/nrfcloud-api-helpers/settings'
+import { createDevices } from '@hello.nrfcloud.com/nrfcloud-api-helpers/api'
+import { getProjectAPISettings } from '@hello.nrfcloud.com/nrfcloud-api-helpers/settings'
 import {
 	Context,
 	Model,
@@ -32,7 +32,6 @@ import { randomUUID } from 'node:crypto'
 import { STACK_NAME } from '../cdk/stackConfig.ts'
 import { publicDevicesRepo } from '../devices/publicDevicesRepo.ts'
 import { verifyUserToken } from '../jwt/verifyUserToken.ts'
-import { NRF_CLOUD_ACCOUNT } from '../settings/account.ts'
 import { getSettings } from '../settings/jwt.ts'
 import { withUser, type WithUser } from './middleware/withUser.ts'
 
@@ -56,15 +55,17 @@ const {
 })
 const ssm = new SSMClient({})
 
-const { apiKey, apiEndpoint } = await getAPISettings({
-	ssm,
-	stackName: backendStackName,
-	account: NRF_CLOUD_ACCOUNT,
-})()
+const { apiEndpoint, organizationAuthToken, organizationSlug, projectSlug } =
+	await getProjectAPISettings({
+		ssm,
+		stackName: backendStackName,
+	})()
 
-const client = devicesApi({
+const register = createDevices({
 	endpoint: apiEndpoint,
-	apiKey,
+	organizationAuthToken,
+	organizationSlug,
+	projectSlug,
 })
 
 const lambda = new LambdaClient({})
@@ -75,10 +76,7 @@ const repo = publicDevicesRepo({
 	idIndex,
 })
 
-const { track, metrics } = metricsForComponent(
-	'createDevice',
-	'hello-nrfcloud-map',
-)
+const { track, metrics } = metricsForComponent('createDevice', 'prod')
 
 const jwtSettings = await getSettings({ ssm, stackName })
 
@@ -126,15 +124,9 @@ const h = async (
 		throw new Error(`Failed to retrieve credential for device ${deviceId}!`)
 	}
 
-	const deviceDetails = {
-		deviceId,
-		subType: 'map-custom',
-		tags: ['map-custom', context.validInput.model],
-		certPem: certificate,
-	}
-	console.debug(`Registering`, JSON.stringify(deviceDetails))
+	console.debug(`Registering`, deviceId, context.validInput.model)
 
-	const registration = await client.register([deviceDetails])
+	const registration = await register([{ deviceId, certificate }])
 
 	if ('error' in registration) {
 		console.error(
@@ -146,7 +138,7 @@ const h = async (
 	}
 
 	console.log(deviceId, `Registered devices with nRF Cloud`)
-	console.log(deviceId, `Bulk ops ID:`, registration.bulkOpsRequestId)
+	console.log(deviceId, `Bulk ops ID:`, registration.result.bulkOpsRequestId)
 
 	track('credentialsCreated', MetricUnit.Count, 1)
 
@@ -168,7 +160,7 @@ const h = async (
 		},
 		0,
 		{
-			'x-bulk-ops-request-id': registration.bulkOpsRequestId,
+			'x-bulk-ops-request-id': registration.result.bulkOpsRequestId,
 		},
 	)
 }

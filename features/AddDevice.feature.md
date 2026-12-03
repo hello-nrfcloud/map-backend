@@ -1,5 +1,6 @@
 ---
 exampleContext:
+  nRFCloudProject: organizations/hello-nrfcloud/projects/prod
   API: https://api.nordicsemi.world/2024-04-15
   email: alex@example.com
   jwt: eyJhbGciOiJFUzUxMiIsInR5cCI6IkpXVCIsImtpZCI6Ijg1NDdiNWIyLTdiNDctNDFlNC1iZjJkLTdjZGZmNDhiM2VhNCJ9.eyJAY29udGV4dCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9oZWxsby1ucmZjbG91ZC9wcm90by1tYXAvdXNlci1qd3QiLCJlbWFpbCI6ImVkYjJiZDM3QGV4YW1wbGUuY29tIiwiaWF0IjoxNzIyODcxNTYyLCJleHAiOjE3MjI5NTc5NjIsImF1ZCI6ImhlbGxvLm5yZmNsb3VkLmNvbSJ9.ALiHjxR7HIjuYQBvPVh5-GMs-2f-pMGs_FTz-x0HGzQ4amLASeUGEZ7X_y-_mgZpYu8VKGm6be0LtIIx9DgYBff1ASfmQH327rub0a2-DjXW-JUJQn_6t6H6_JhvPZ9jWBSzy3Tbpp9NmTUNmHgEwzyoctnmgp0oo26VEwc4r6YGQWkZ
@@ -77,10 +78,11 @@ payload
 
 Given I have a random UUIDv4 in `bulkOpsRequestId`
 
-And this nRF Cloud API request is queued for a `POST /v1/devices` request
+And this nRF Cloud API request is queued for a
+`POST /v1/${nRFCloudProject}/long-range/devices/bulk` request
 
 ```
-HTTP/1.1 200 OK
+HTTP/1.1 202 Accepted
 Content-Type: application/json
 
 {
