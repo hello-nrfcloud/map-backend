@@ -16,7 +16,6 @@ import chalk from 'chalk'
 import path from 'node:path'
 import type { StackOutputs as BackendStackOutputs } from '../cdk/BackendStack.ts'
 import { STACK_NAME } from '../cdk/stackConfig.ts'
-import { NRF_CLOUD_ACCOUNT } from '../settings/account.ts'
 import { getSettings } from '../settings/jwt.ts'
 import { steps as deviceSteps } from './steps/device.ts'
 import { steps as jwtSteps } from './steps/jwt.ts'
@@ -35,7 +34,6 @@ const ssm = new SSMClient({})
 const { organizationSlug, projectSlug } = await getProjectAPISettings({
 	ssm,
 	stackName: STACK_NAME,
-	account: NRF_CLOUD_ACCOUNT,
 })()
 
 const { mockApiEndpoint, responsesTableName, requestsTableName } = fromEnv({

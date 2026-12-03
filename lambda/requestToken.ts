@@ -48,10 +48,7 @@ const tokensRepo = emailConfirmationTokensRepo({
 
 const sendEmail = sendEmailVerificationEmail(ses, fromEmail)
 
-const { track, metrics } = metricsForComponent(
-	'requestToken',
-	'hello-nrfcloud-map',
-)
+const { track, metrics } = metricsForComponent('requestToken', 'prod')
 
 const InputSchema = Type.Object({
 	email: Email,

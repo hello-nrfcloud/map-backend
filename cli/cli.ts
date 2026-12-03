@@ -13,8 +13,8 @@ import { STACK_NAME } from '../cdk/stackConfig.ts'
 import psjon from '../package.json' with { type: 'json' }
 import type { CommandDefinition } from './commands/CommandDefinition.ts'
 import { buildContainersCommand } from './commands/build-container.ts'
+import { configureAccountCommand } from './commands/configure-account.ts'
 import { configureHelloCommand } from './commands/configure-hello.ts'
-import { configureNrfCloudAccountCommand } from './commands/configure-nrfcloud-account.ts'
 import { generateJWTKeypairCommand } from './commands/generate-jwt-keypair.ts'
 import { listDevicesCommand } from './commands/listDevices.ts'
 import { logsCommand } from './commands/logs.ts'
@@ -55,7 +55,7 @@ const CLI = async ({ isCI }: { isCI: boolean }) => {
 			ecr,
 		}),
 		configureHelloCommand({ ssm }),
-		configureNrfCloudAccountCommand({ ssm }),
+		configureAccountCommand({ ssm }),
 		logsCommand({
 			stackName: STACK_NAME,
 			cf,

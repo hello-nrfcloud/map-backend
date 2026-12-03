@@ -53,10 +53,7 @@ const publicDevice = publicDevicesRepo({
 	idIndex,
 })
 
-const { track, metrics } = metricsForComponent(
-	'shareDevice',
-	'hello-nrfcloud-map',
-)
+const { track, metrics } = metricsForComponent('shareDevice', 'prod')
 
 const helloSettings = await getSettings({ ssm, stackName })
 

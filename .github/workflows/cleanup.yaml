@@ -60,10 +60,10 @@ jobs:
 
       - name: Clean up SSM parameters
         run: |
-          ./cli.sh configure-nrfcloud-account apiEndpoint -X
-          ./cli.sh configure-nrfcloud-account organizationAuthToken -X
-          ./cli.sh configure-nrfcloud-account organizationSlug -X
-          ./cli.sh configure-nrfcloud-account projectSlug -X
+          ./cli.sh configure-account apiEndpoint -X
+          ./cli.sh configure-account organizationAuthToken -X
+          ./cli.sh configure-account organizationSlug -X
+          ./cli.sh configure-account projectSlug -X
 
       - name: Delete ECR repositories
         run: |

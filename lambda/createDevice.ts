@@ -32,7 +32,6 @@ import { randomUUID } from 'node:crypto'
 import { STACK_NAME } from '../cdk/stackConfig.ts'
 import { publicDevicesRepo } from '../devices/publicDevicesRepo.ts'
 import { verifyUserToken } from '../jwt/verifyUserToken.ts'
-import { NRF_CLOUD_ACCOUNT } from '../settings/account.ts'
 import { getSettings } from '../settings/jwt.ts'
 import { withUser, type WithUser } from './middleware/withUser.ts'
 
@@ -60,7 +59,6 @@ const { apiEndpoint, organizationAuthToken, organizationSlug, projectSlug } =
 	await getProjectAPISettings({
 		ssm,
 		stackName: backendStackName,
-		account: NRF_CLOUD_ACCOUNT,
 	})()
 
 const register = createDevices({
@@ -78,10 +76,7 @@ const repo = publicDevicesRepo({
 	idIndex,
 })
 
-const { track, metrics } = metricsForComponent(
-	'createDevice',
-	'hello-nrfcloud-map',
-)
+const { track, metrics } = metricsForComponent('createDevice', 'prod')
 
 const jwtSettings = await getSettings({ ssm, stackName })
 

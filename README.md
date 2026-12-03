@@ -36,9 +36,9 @@ The token needs the permission to onboard and delete devices (`device:write`),
 limited to the project. The slugs are shown in _Project Settings > General_.
 
 ```bash
-./cli.sh configure-nrfcloud-account organizationAuthToken <Organization Auth Token> # e.g. oat_...
-./cli.sh configure-nrfcloud-account organizationSlug <organization slug>
-./cli.sh configure-nrfcloud-account projectSlug <project slug>
+./cli.sh configure-account organizationAuthToken <Organization Auth Token> # e.g. oat_...
+./cli.sh configure-account organizationSlug <organization slug>
+./cli.sh configure-account projectSlug <project slug>
 ```
 
 #### Keypair for signing history request

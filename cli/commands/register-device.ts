@@ -11,7 +11,6 @@ import { randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { publicDevicesRepo } from '../../devices/publicDevicesRepo.ts'
-import { NRF_CLOUD_ACCOUNT } from '../../settings/account.ts'
 import type { CommandDefinition } from './CommandDefinition.ts'
 
 const modelIDs = Object.keys(models)
@@ -85,7 +84,6 @@ export const registerDeviceCommand = ({
 		} = await getProjectAPISettings({
 			ssm,
 			stackName,
-			account: NRF_CLOUD_ACCOUNT,
 		})()
 
 		const registration = await createDevices({

@@ -4,7 +4,6 @@ import { deleteDevice } from '@hello.nrfcloud.com/nrfcloud-api-helpers/api'
 import { getProjectAPISettings } from '@hello.nrfcloud.com/nrfcloud-api-helpers/settings'
 import chalk from 'chalk'
 import { publicDevicesRepo } from '../../devices/publicDevicesRepo.ts'
-import { NRF_CLOUD_ACCOUNT } from '../../settings/account.ts'
 import type { CommandDefinition } from './CommandDefinition.ts'
 
 export const removeDeviceCommand = ({
@@ -42,7 +41,6 @@ export const removeDeviceCommand = ({
 		} = await getProjectAPISettings({
 			ssm,
 			stackName,
-			account: NRF_CLOUD_ACCOUNT,
 		})()
 
 		const res = await deleteDevice({
